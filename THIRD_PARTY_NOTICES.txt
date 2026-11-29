@@ -1,4 +1,4 @@
-StarChat 1.0.2 - third-party components and assets
+StarChat 1.0.4 - third-party components and assets
 
 StarChat-authored code: Copyright (C) 2026 StarChat contributors.
 License: GNU General Public License version 3 only (GPL-3.0-only), see LICENSE.
@@ -89,3 +89,11 @@ DirectML package listed above.
 https://github.com/pykeio/ort
 https://github.com/jkawamoto/ctranslate2-rs
 https://github.com/google/sentencepiece
+
+Glued-word splitting in ocr/starchat-ocr.exe:
+  wordninja 0.1.0 (Rust port of Word Ninja), MIT, Copyright (c) 2017 Derek
+  Anderson, Harry Cheng. Its English word list is included unmodified as
+  rust/ocr-worker/data/wordninja_words.txt with the license text beside it
+  (wordninja-LICENSE.txt) and is compiled into the executable.
+  https://github.com/chengyuhui/wordninja-rs
+  https://github.com/keredson/wordninja

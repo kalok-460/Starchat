@@ -278,6 +278,22 @@ fn exe_dir() -> PathBuf {
     std::env::current_exe().ok().and_then(|p| p.parent().map(|p| p.to_path_buf())).unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// Game names from the user's translation glossary (ships, places, makers) are not
+/// English words; protect them from glued-word splitting. The file sits beside
+/// StarChat.exe, one folder above this worker. Missing or malformed is not an error.
+fn load_glossary() {
+    let path = std::env::var_os("STARCHAT_GLOSSARY").map(PathBuf::from)
+        .unwrap_or_else(|| exe_dir().join("..").join("translation-glossary.ko-en.json"));
+    let Ok(bytes) = std::fs::read(&path) else { return };
+    let text = String::from_utf8_lossy(&bytes);
+    let Ok(value) = serde_json::from_str::<Value>(text.trim_start_matches('\u{feff}')) else { return };
+    for entry in value.get("entries").and_then(Value::as_array).into_iter().flatten() {
+        if let Some(name) = entry.get("english").and_then(Value::as_str) {
+            text::protect(name);
+        }
+    }
+}
+
 fn load_models() -> Result<Models, String> {
     let dir = exe_dir();
     let candidates = [
@@ -323,6 +339,12 @@ impl Worker {
             let line = String::from_utf8_lossy(&bytes);
             let line = line.trim_start_matches('\u{feff}').trim();
             if line.is_empty() {
+                continue;
+            }
+            // Typed into a console window instead of passed as an argument: answer anyway.
+            if let Some(rest) = line.strip_prefix("--split") {
+                let text = rest.trim().trim_matches('"');
+                emit("split", json!({ "text": text, "result": text::normalized_text(text) }));
                 continue;
             }
             let command: Value = match serde_json::from_str(line) {
@@ -411,6 +433,7 @@ impl Worker {
 
     fn run(&mut self) -> Result<(), String> {
         status("PP-OCRv6 small 모델을 준비합니다.");
+        load_glossary();
         let mut engine = load_models()?;
         let mut reported_device = engine.device.clone();
         let mut pipeline = TickPipeline::new();
@@ -772,6 +795,14 @@ fn main() {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let result = match arguments.first().map(String::as_str) {
         Some("--self-test") => self_test(),
+        // Shows how recognised text would be normalised (header recovery, glued-word splitting).
+        Some("--split") => {
+            load_glossary();
+            for text in &arguments[1..] {
+                emit("split", json!({ "text": text, "result": text::normalized_text(text) }));
+            }
+            Ok(())
+        }
         Some("--check") => check(),
         Some("--replay") if arguments.len() >= 5 => replay(&arguments[1], arguments[2].parse().unwrap_or(0), arguments[3].parse().unwrap_or(0), arguments[4].parse().unwrap_or(0)),
         Some("--read") if arguments.len() >= 4 => read_file(&arguments[1], arguments[2].parse().unwrap_or(0), arguments[3].parse().unwrap_or(0),

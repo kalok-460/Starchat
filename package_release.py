@@ -14,7 +14,7 @@ SOURCE=['AssemblyInfo.cs','Program.cs','I18n.cs','Core.cs','Native.cs','OcrClien
  'translation/test_local.py','ocr/test_geometry.py','ocr/test_recognition.py','ocr/test_onnx.py','ocr/check_layout.py','ocr/check_ticks.py','ocr/integration_check.ps1','ocr/scroll_check.ps1','ocr/protocol_check.py',
  # Rust workers (OCR + local translation). Cargo.lock pins every crate version.
  'rust/Cargo.toml','rust/Cargo.lock','rust/.cargo/config.toml','rust/build.ps1','rust/live_check.ps1','rust/reread_check.ps1',
- 'rust/ocr-worker/Cargo.toml','rust/ocr-worker/src/main.rs','rust/ocr-worker/src/image.rs','rust/ocr-worker/src/det.rs','rust/ocr-worker/src/rec.rs','rust/ocr-worker/src/engine.rs','rust/ocr-worker/src/geometry.rs','rust/ocr-worker/src/text.rs','rust/ocr-worker/src/ticks.rs','rust/ocr-worker/src/motion.rs',
+ 'rust/ocr-worker/Cargo.toml','rust/ocr-worker/src/main.rs','rust/ocr-worker/src/image.rs','rust/ocr-worker/src/det.rs','rust/ocr-worker/src/rec.rs','rust/ocr-worker/src/engine.rs','rust/ocr-worker/src/geometry.rs','rust/ocr-worker/src/text.rs','rust/ocr-worker/src/ticks.rs','rust/ocr-worker/src/motion.rs','rust/ocr-worker/data/wordninja_words.txt','rust/ocr-worker/data/wordninja-LICENSE.txt',
  'rust/translate-worker/Cargo.toml','rust/translate-worker/src/main.rs','rust/translate-worker/src/engine.rs','rust/translate-worker/src/runtime.rs']
 DLLS=['Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll']
 # Built by rust/build.ps1; StarChat.exe prefers the Rust OCR worker over ocr/worker.py.
